@@ -7,6 +7,8 @@ const projectRoutes = require("./routes/projectRoutes");
 const authRoutes = require("./routes/authRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 
+console.log("SERVER FILE LOADED");
+
 const app = express();
 
 // ==========================================

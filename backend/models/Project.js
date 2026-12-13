@@ -59,34 +59,40 @@ const projectSchema = new mongoose.Schema(
         },
 
         blockchainProjectId: {
-        type: String,
-        default: null
+            type: String,
+            default: null
         },
 
         blockchainTransactionHash: {
-        type: String,
-        default: null
-       },
+            type: String,
+            default: null
+        },
 
         blockchainStatus: {
-        type: String,
-        enum: [
-         "PENDING",
-         "CONFIRMED",
-         "FAILED"
-       ],
-        default: "PENDING"
-    },
-        
-        allocationTransactionHashes: {
-    type: [String],
-    default: []
-},
+            type: String,
+            enum: ["PENDING", "CONFIRMED", "FAILED"],
+            default: "PENDING"
+        },
 
-releaseTransactionHashes: {
-    type: [String],
-    default: []
-}
+        allocationTransactionHashes: {
+            type: [String],
+            default: []
+        },
+
+        releaseTransactionHashes: {
+            type: [String],
+            default: []
+        },
+
+        completionTransactionHash: {
+            type: String,
+            default: null
+        },
+
+        completedAt: {
+            type: Date,
+            default: null
+        }
     },
     {
         timestamps: true

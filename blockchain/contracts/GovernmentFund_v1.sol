@@ -65,6 +65,12 @@ contract GovernmentFundV1 {
         address recordedBy
     );
 
+    event ProjectCompleted(
+        uint256 indexed blockchainProjectId,
+        address completedBy,
+        uint256 timestamp
+    );
+
     event OfficerAdded(
         address indexed officer
     );
@@ -267,21 +273,53 @@ contract GovernmentFundV1 {
         uint256 _projectId
     ) public onlyAdminOrOfficer {
 
+        // Check whether project exists
         require(
             projects[_projectId].active,
             "Project does not exist"
         );
 
+        // Prevent repeated completion
+        require(
+            projects[_projectId].status != ProjectStatus.COMPLETED,
+            "Project already completed"
+        );
+
+        // Prevent cancelled projects from being completed
+        require(
+            projects[_projectId].status != ProjectStatus.CANCELLED,
+            "Cancelled project cannot be completed"
+        );
+
+        // Validate expenditure
         require(
             projects[_projectId].spentAmount
                 <= projects[_projectId].releasedAmount,
             "Invalid expenditure"
         );
 
+        // Update project status
         projects[_projectId].status =
             ProjectStatus.COMPLETED;
-    }
 
+        // Record completion in blockchain transaction history
+        projectTransactions[_projectId].push(
+            Transaction({
+                projectId: _projectId,
+                transactionType: "PROJECT_COMPLETION",
+                amount: 0,
+                performedBy: msg.sender,
+                timestamp: block.timestamp
+            })
+        );
+
+        // Emit blockchain event
+        emit ProjectCompleted(
+            _projectId,
+            msg.sender,
+            block.timestamp
+        );
+    }
     function getProject(
         uint256 _projectId
     ) public view returns (Project memory) {

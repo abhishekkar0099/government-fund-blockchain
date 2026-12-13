@@ -17,6 +17,8 @@ const cloudinary = require("../config/cloudinary");
 
 const router = express.Router();
 
+console.log("PROJECT ROUTES FILE LOADED");
+
 
 // ============================================================
 // CREATE PROJECT
@@ -1860,7 +1862,85 @@ if (
 
     }
 );
+// COMPLETE PROJECT
+router.put(
+    "/:projectId/complete",
+    requireAuth,
+    requireRole("ADMIN"),
+    async (req, res) => {
+        try {
+            const { projectId } = req.params;
 
+            // Find project in MongoDB
+            const project = await Project.findOne({ projectId });
+
+            if (!project) {
+                return res.status(404).json({
+                    message: "Project not found"
+                });
+            }
+
+            // Check project status
+            if (project.status === "COMPLETED") {
+                return res.status(400).json({
+                    message: "Project is already completed"
+                });
+            }
+
+            if (project.status === "CANCELLED") {
+                return res.status(400).json({
+                    message: "Cancelled project cannot be completed"
+                });
+            }
+
+            // Check blockchain project ID
+            if (!project.blockchainProjectId) {
+                return res.status(400).json({
+                    message: "Blockchain project ID not found"
+                });
+            }
+
+            // Validate financial records
+            if (project.spentAmount > project.releasedAmount) {
+                return res.status(400).json({
+                    message: "Spent amount exceeds released amount"
+                });
+            }
+
+            // Complete project on blockchain
+            const tx = await contract.completeProject(
+                project.blockchainProjectId
+            );
+
+            // Wait for blockchain confirmation
+            const receipt = await tx.wait();
+
+            // Update MongoDB after blockchain confirmation
+            project.status = "COMPLETED";
+            project.completionTransactionHash = tx.hash;
+            project.completedAt = new Date();
+
+            await project.save();
+
+            return res.status(200).json({
+                message: "Project completed successfully",
+                projectId: project.projectId,
+                status: project.status,
+                transactionHash: tx.hash,
+                blockNumber: receipt.blockNumber,
+                completedAt: project.completedAt
+            });
+
+        } catch (error) {
+            console.error("Project completion error:", error);
+
+            return res.status(500).json({
+                message: "Failed to complete project",
+                error: error.reason || error.message
+            });
+        }
+    }
+);
 // ============================================================
 // EXPORT ROUTER
 // ============================================================
