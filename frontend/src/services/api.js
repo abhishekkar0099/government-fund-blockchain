@@ -1,77 +1,70 @@
 import axios from "axios";
 
+const BASE_URL =
+    import.meta.env.VITE_API_URL ||
+    "http://localhost:5000/api";
+
+console.log("API BASE URL:", BASE_URL);
+
 const API = axios.create({
-    baseURL:
-        import.meta.env.VITE_API_URL ||
-        "http://localhost:5000/api"
+    baseURL: BASE_URL,
 });
-
-
-// ==========================================
-// ATTACH JWT TOKEN TO EVERY REQUEST
-// ==========================================
 
 API.interceptors.request.use(
     (config) => {
-
-        const token =
-            localStorage.getItem("token");
+        const token = localStorage.getItem("token");
 
         if (token) {
-
-            config.headers.Authorization =
-                `Bearer ${token}`;
-
+            config.headers.Authorization = `Bearer ${token}`;
         }
 
-        return config;
+        console.log(
+            "API REQUEST:",
+            config.method?.toUpperCase(),
+            `${config.baseURL}${config.url}`
+        );
 
+        return config;
     },
-    (error) => {
-        return Promise.reject(error);
-    }
+    (error) => Promise.reject(error)
 );
 
-
-// ==========================================
-// HANDLE AUTHENTICATION ERRORS
-// ==========================================
-
 API.interceptors.response.use(
-
-    (response) => {
-        return response;
-    },
+    (response) => response,
 
     (error) => {
+        console.error("API ERROR");
+        console.error(
+            "URL:",
+            error.config?.baseURL + error.config?.url
+        );
+        console.error(
+            "STATUS:",
+            error.response?.status
+        );
+        console.error(
+            "DATA:",
+            error.response?.data
+        );
 
         if (
             error.response &&
             error.response.status === 401
         ) {
-
             localStorage.removeItem("token");
             localStorage.removeItem("userRole");
             localStorage.removeItem("username");
             localStorage.removeItem("isLoggedIn");
 
-            // Don't redirect if already on login
             if (
-                window.location.pathname !==
-                "/login"
+                window.location.pathname !== "/login"
             ) {
-
-                window.location.href =
-                    "/login";
-
+                window.location.href = "/login";
             }
-
         }
 
         return Promise.reject(error);
-
     }
 );
-
 
 export default API;

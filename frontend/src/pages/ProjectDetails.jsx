@@ -70,59 +70,147 @@ function ProjectDetails() {
     };
 
     const loadProject = async () => {
-        try {
-            setLoading(true);
-            const response = await API.get(`/projects/${projectId}`);
-            setProject(response.data);
-            setError("");
-        } catch (err) {
-            console.error("PROJECT LOAD ERROR:", err);
-            setError(
-                err.response?.data?.error ||
-                    err.response?.data?.message ||
-                    "Unable to load project details."
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
+    try {
+
+        setLoading(true);
+
+        const response = await API.get(
+            `/projects/${projectId}`
+        );
+
+        console.log(
+            "Project Response:",
+            response.data
+        );
+
+        setProject(response.data);
+
+        setError("");
+
+    } catch (err) {
+
+        console.error(
+            "PROJECT LOAD ERROR"
+        );
+
+        console.error(
+            "FULL URL:",
+            `${err.config?.baseURL}${err.config?.url}`
+        );
+
+        console.error(
+            "STATUS:",
+            err.response?.status
+        );
+
+        console.error(
+            "RESPONSE:",
+            err.response?.data
+        );
+
+        setError(
+            err.response?.data?.message ||
+            "Unable to load project details."
+        );
+
+    } finally {
+        setLoading(false);
+    }
+};
 
     const loadTransactions = async () => {
-        try {
-            setTransactionsLoading(true);
-            const response = await API.get(
-                `/projects/${projectId}/transactions`
-            );
-            setTransactions(
-                Array.isArray(response.data)
-                    ? response.data
-                    : response.data?.transactions || []
-            );
-        } catch (err) {
-            console.error("TRANSACTION LOAD ERROR:", err);
-            setTransactions([]);
-        } finally {
-            setTransactionsLoading(false);
-        }
-    };
+    try {
+        setTransactionsLoading(true);
 
-    const loadExpenses = async () => {
-        try {
-            setExpensesLoading(true);
-            const response = await API.get(`/projects/${projectId}/expenses`);
-            setExpenses(
-                Array.isArray(response.data)
-                    ? response.data
-                    : response.data?.expenses || []
-            );
-        } catch (err) {
-            console.error("EXPENSE HISTORY LOAD ERROR:", err);
-            setExpenses([]);
-        } finally {
-            setExpensesLoading(false);
-        }
-    };
+        console.log(
+            "Loading transactions:",
+            `${projectId}`
+        );
 
+        const response = await API.get(
+            `/projects/${projectId}/transactions`
+        );
+
+        console.log(
+            "Transactions Response:",
+            response.data
+        );
+
+        setTransactions(
+            response.data?.transactions || []
+        );
+
+    } catch (err) {
+
+        console.error(
+            "TRANSACTION LOAD ERROR"
+        );
+
+        console.error(
+            "FULL URL:",
+            `${err.config?.baseURL}${err.config?.url}`
+        );
+
+        console.error(
+            "STATUS:",
+            err.response?.status
+        );
+
+        console.error(
+            "RESPONSE:",
+            err.response?.data
+        );
+
+        setTransactions([]);
+    } finally {
+        setTransactionsLoading(false);
+    }
+};
+    
+const loadExpenses = async () => {
+    try {
+
+        setExpensesLoading(true);
+
+        const response = await API.get(
+            `/projects/${projectId}/expenses`
+        );
+
+        console.log(
+            "Expenses Response:",
+            response.data
+        );
+
+        setExpenses(
+            response.data?.expenses || []
+        );
+
+    } catch (err) {
+
+        console.error(
+            "EXPENSE HISTORY LOAD ERROR"
+        );
+
+        console.error(
+            "FULL URL:",
+            `${err.config?.baseURL}${err.config?.url}`
+        );
+
+        console.error(
+            "STATUS:",
+            err.response?.status
+        );
+
+        console.error(
+            "RESPONSE:",
+            err.response?.data
+        );
+
+        setExpenses([]);
+    } finally {
+        setExpensesLoading(false);
+    }
+};
 useEffect(() => {
 
     loadProject();
@@ -357,7 +445,11 @@ useEffect(() => {
             return;
         }
 
-        if (!window.confirm("Are you sure you want to mark this project as completed?")) {
+        if (
+            !window.confirm(
+                "Are you sure you want to mark this project as completed?"
+            )
+        ) {
             return;
         }
 
@@ -365,19 +457,31 @@ useEffect(() => {
             setCompleteLoading(true);
             setActionError("");
             setActionMessage("");
-            const response = await API.post(`/projects/${projectId}/complete`);
-            setActionMessage(
-                response.data?.message || "Project completed successfully."
+
+            // Backend route uses PUT, not POST
+            const response = await API.put(
+                `/projects/${projectId}/complete`
             );
+
+            setActionMessage(
+                response.data?.message ||
+                "Project completed successfully."
+            );
+
             await loadProject();
             await loadTransactions();
         } catch (err) {
             console.error("COMPLETE PROJECT ERROR:", err);
+
+            console.log("FAILED URL:", err.config?.url);
+            console.log("STATUS:", err.response?.status);
+            console.log("DATA:", err.response?.data);
+
             setActionError(
                 err.response?.data?.error ||
-                    err.response?.data?.message ||
-                    err.message ||
-                    "Failed to complete project."
+                err.response?.data?.message ||
+                err.message ||
+                "Failed to complete project."
             );
         } finally {
             setCompleteLoading(false);
