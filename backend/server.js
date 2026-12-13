@@ -85,3 +85,15 @@ mongoose
 
         process.exit(1);
     });
+
+
+    // ==========================================
+// COMPLETE API ROUTE
+// ==========================================
+
+app.post("/complete", (req, res) => {
+    res.status(200).json({
+        message: "Request completed successfully",
+        status: "OK"
+    });
+});
