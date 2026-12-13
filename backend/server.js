@@ -54,6 +54,38 @@ app.get("/", (req, res) => {
 });
 
 // ==========================================
+// COMPLETE API ROUTES
+// ==========================================
+
+// GET - Browser testing
+app.get("/complete", (req, res) => {
+    res.status(200).json({
+        message: "Complete endpoint is working!",
+        status: "OK"
+    });
+});
+
+// POST - API testing
+app.post("/complete", (req, res) => {
+    res.status(200).json({
+        message: "Request completed successfully",
+        status: "OK"
+    });
+});
+
+   // ==========================================
+// COMPLETE API ROUTE
+// ==========================================
+
+app.post("/complete", (req, res) => {
+    res.status(200).json({
+        message: "Request completed successfully",
+        status: "OK"
+    });
+});
+
+
+// ==========================================
 // SERVER
 // ==========================================
 
@@ -87,13 +119,4 @@ mongoose
     });
 
 
-    // ==========================================
-// COMPLETE API ROUTE
-// ==========================================
-
-app.post("/complete", (req, res) => {
-    res.status(200).json({
-        message: "Request completed successfully",
-        status: "OK"
-    });
-});
+ 
